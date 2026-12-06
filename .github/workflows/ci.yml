@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  docker-one-command:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: One-command build + end-to-end run (timed against the 3-minute budget)
+        run: |
+          start=$(date +%s)
+          make run
+          echo "elapsed: $(( $(date +%s) - start ))s"
+      - name: Invariant / property / adversarial / integration suite in the container
+        run: make test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-output
+          path: out/
