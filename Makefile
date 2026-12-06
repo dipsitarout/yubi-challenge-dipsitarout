@@ -5,7 +5,7 @@ OUT   ?= $(CURDIR)/out
 
 ## One command: build the pinned image and run end to end on sample data (< 3 min)
 run: build
-	mkdir -p "$(OUT)"
+	mkdir -p "$(OUT)" && chmod a+rwx "$(OUT)"  # container runs as non-root uid 1000
 	docker run --rm -v "$(OUT):/app/out" $(IMAGE) run --out /app/out
 
 build:
@@ -17,12 +17,12 @@ test: build
 
 ## Control run with no stress regime (exchangeable test window)
 calm: build
-	mkdir -p "$(OUT)"
+	mkdir -p "$(OUT)" && chmod a+rwx "$(OUT)"  # container runs as non-root uid 1000
 	docker run --rm -v "$(OUT):/app/out" $(IMAGE) run --calm --out /app/out
 
 ## 10x universe stress workload
 scale: build
-	mkdir -p "$(OUT)"
+	mkdir -p "$(OUT)" && chmod a+rwx "$(OUT)"  # container runs as non-root uid 1000
 	docker run --rm -v "$(OUT):/app/out" $(IMAGE) run --scale 10 --no-bench --out /app/out
 
 local-run:
