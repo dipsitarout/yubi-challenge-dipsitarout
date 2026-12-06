@@ -9,7 +9,7 @@
 [![CI](https://github.com/dipsitarout/yubi-challenge-dipsitarout/actions/workflows/ci.yml/badge.svg)](https://github.com/dipsitarout/yubi-challenge-dipsitarout/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-257de0)
 ![Tests](https://img.shields.io/badge/tests-93%20passing-0aac23)
-![Docker](https://img.shields.io/badge/run-one%20command%20%C2%B7%20~1%20min-f47230)
+![Docker](https://img.shields.io/badge/docker-one--command%20run-f47230)
 ![Deps](https://img.shields.io/badge/dependencies-hash--pinned-555)
 
 **Dipsita Rout** · VIT Chennai · 23BAI1234
@@ -174,6 +174,68 @@ The engine is **29% more accurate** than the last-traded-price method against tr
 ---
 
 ## How it works
+
+### Architecture
+
+```mermaid
+flowchart LR
+    subgraph IN["Inputs"]
+        B["bonds.csv<br/>term sheets"]
+        T["trades.csv<br/>sparse, noisy prints"]
+        C["govt_curve.csv<br/>risk-free yields"]
+    end
+
+    subgraph DATA["1 · Data layer  (data/, curves/, pricing/)"]
+        N["Normalise and validate<br/>aliases, units, ratings, dates"]
+        Q["Quarantine<br/>bad rows, with reasons"]
+        NSS["NSS zero curve<br/>fitted daily"]
+        Z["Z-spread solver<br/>price to spread"]
+    end
+
+    subgraph FEAT["2 · Point-in-time features  (features/)"]
+        M["Peer matrix model<br/>rating x sector x tenor"]
+        R["Bond and issuer memory<br/>last premium over peers"]
+        F["Fat-finger filter<br/>hold, then confirm"]
+    end
+
+    subgraph MODEL["3 · Model  (models/)"]
+        G["Quantile GBMs<br/>q05 / q50 / q95<br/>on spread minus anchor"]
+    end
+
+    subgraph UNC["4 · Uncertainty  (uncertainty/)"]
+        CQR["Mondrian conformal<br/>per tier x rating band"]
+        OT["Online quantile tracking<br/>daily self-correction"]
+    end
+
+    subgraph OUT["5 · Outputs  (evaluation/)"]
+        P["Spread to price<br/>monotone, exact coverage"]
+        V["valuations_asof.csv<br/>price, 80/90/95% intervals,<br/>breakdown, grade, stress"]
+        H["report.html<br/>18-section validation"]
+        J["metrics.json"]
+    end
+
+    B --> N
+    T --> N
+    C --> NSS
+    N --> Q
+    N --> Z
+    NSS --> Z
+    Z --> F
+    F --> M
+    F --> R
+    M --> G
+    R --> G
+    G --> CQR
+    CQR --> OT
+    OT --> P
+    P --> V
+    P --> H
+    P --> J
+```
+
+**Strict time order:** warm-up → train → calibration → test, with the test replayed one day at a time. Features for day *t* use only data from before *t*, and each day's intervals are published before that day's trades are revealed.
+
+### Pipeline at a glance
 
 ```
  bonds.csv ─┐                                                                         ┌─► fair price
