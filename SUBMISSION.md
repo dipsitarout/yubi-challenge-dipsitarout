@@ -46,7 +46,7 @@ Edge cases: foreign file formats; one day to maturity; settlement on the final p
 
 - **Per-tier coverage at 90%:** 0.88–0.90 with online tracking, while the Gaussian baseline falls to 0.77 on stale bonds.
 - **Worst 10-day window:** 0.52 static vs 0.71 online.
-- **MAE vs trades:** 46.4bp vs 65.7bp for stale last-trade (stale bonds: 50.8 vs 108.5bp). **vs simulator fair value:** 1.04 vs 1.66 price points.
+- **MAE vs trades:** 46.4bp vs 65.6bp for stale last-trade (stale bonds: 50.8 vs 108.5bp). **vs simulator fair value:** 1.04 vs 1.66 price points.
 - **Speed:** 244k prices/s; single-bond valuation 2.7ms p50; end-to-end about 25s.
 - **Unseen seeds 1/2/3:** 90% coverage 0.889–0.894.
 - **Diagnostics:** mean bias +18.5bp is a shock tail (median +1.8bp); BBB is the weakest subgroup (0.87 at 90%), disclosed.
