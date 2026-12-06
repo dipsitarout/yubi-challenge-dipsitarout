@@ -2,7 +2,7 @@
 **Candidate Name:** Dipsita Rout
 **Institution & Roll Identifier:** VIT Chennai | 23BAI1234
 **GitHub Repository Link:** https://github.com/dipsitarout/yubi-challenge-dipsitarout
-**Target Commit Hash:** `TO_BE_FILLED_AT_FREEZE`
+**Target Commit Hash:** `4e5ccaba6a6cf47139b125732d7960d9f4cbeb97`
 
 ## 1. Problem Definition
 Most corporate bonds rarely trade yet are marked daily. The task is to infer fair prices from sparse, noisy, sometimes erroneous prints, with prediction intervals calibrated per liquidity bucket (guaranteed under exchangeability) and kept calibrated through regime shifts.
